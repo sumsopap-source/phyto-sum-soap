@@ -42,6 +42,26 @@ export default function App() {
     'result' | 'first-option' | 'intro' | 'home-top' | null
   >(null);
 
+  // 현재 접속 주소를 기준으로 canonical 및 og:url 메타 태그 동기화
+  useEffect(() => {
+    const currentUrl = window.location.origin + window.location.pathname;
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = currentUrl;
+
+    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = currentUrl;
+  }, []);
+
   // 브라우저 뒤로·앞으로 가기(hashchange)와 화면 동기화
   useEffect(() => {
     const handleHashChange = () => {
