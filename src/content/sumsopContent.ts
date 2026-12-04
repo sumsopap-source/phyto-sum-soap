@@ -15,7 +15,26 @@
  * - public/gallery-chamomile.webp
  * - public/gallery-herbs.webp
  * - public/gallery-dog.webp
+ * - public/simmer-before.webp (시머팟 디자인 시안)
+ * - public/simmer-after.webp (시머팟 실제 완성품)
  */
+
+export interface SimmerBeforeAfterConfig {
+  instructions: string;
+  beforeImageSrc: string;
+  beforeImageAlt: string;
+  beforeBadgeLabel: string;
+  afterImageSrc: string;
+  afterImageAlt: string;
+  afterBadgeLabel: string;
+  handleAriaLabel: string;
+  sliderLabel: string;
+  errorMessage: string;
+  presets: ReadonlyArray<{
+    label: string;
+    split: number;
+  }>;
+}
 
 export interface ClassCourseDetail {
   title: string;
@@ -55,6 +74,17 @@ export const SITE_BRAND = {
   slogan: '식물을 배우고, 일상을 발견하다.',
   question: '어떤 경험이 가장 끌리세요?',
   footerText: '파이토 숨솝',
+} as const;
+
+export const BACKGROUND_MUSIC = {
+  src: '/assets/aistudio/Vintage_European_Holiday_Workshop_872665c8.mp3',
+  /** 배경음악 기본 음량 (0 ~ 100 사이, 처음 열릴 때 은은한 크기) */
+  defaultVolumePercent: 20,
+  labelWhenPlaying: '음악 끄기',
+  labelWhenPaused: '음악 켜기',
+  ariaLabelPlay: '배경음악 켜기',
+  ariaLabelPause: '배경음악 끄기',
+  volumeAriaLabel: '배경음악 음량 조절',
 } as const;
 
 export const BOOKING_CONFIG = {
@@ -115,6 +145,30 @@ export const HOME_BRAND_MESSAGE = {
     '파이토숨솝에서 발견한 작은 취향이 일상 속 즐거움으로 이어지기를 바랍니다.',
   ],
 } as const;
+
+/**
+ * 시머팟 선택 결과 화면의 디자인 시안 vs 실제 완성품 비교 이미지/문구
+ */
+export const SIMMER_BEFORE_AFTER: SimmerBeforeAfterConfig = {
+  instructions:
+    '가운데 손잡이를 좌우로 움직여 디자인 시안과 실제 완성품을 비교해 보세요.',
+  beforeImageSrc: '/simmer-before.webp',
+  beforeImageAlt:
+    '유리병, 크리스마스 리본, 건조 오렌지와 향신료를 설명한 시머팟 스케치',
+  beforeBadgeLabel: '디자인 시안',
+  afterImageSrc: '/simmer-after.webp',
+  afterImageAlt:
+    '빨간 리본을 두른 시머팟 유리병과 곁에 놓인 흰색 냄비의 클로즈업',
+  afterBadgeLabel: '실제 완성품',
+  handleAriaLabel: '디자인과 실물 비교 조절',
+  sliderLabel: '디자인 시안 비율',
+  errorMessage: '이미지를 불러오지 못했습니다',
+  presets: [
+    {label: '디자인 시안만', split: 100},
+    {label: '50 : 50 비교', split: 50},
+    {label: '실제 완성품만', split: 0},
+  ],
+};
 
 /**
  * 다섯 가지 취향 선택지 및 결과 안내

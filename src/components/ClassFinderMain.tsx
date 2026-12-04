@@ -1,5 +1,5 @@
 import type {RefObject} from 'react';
-import {Check, ExternalLink, Instagram} from 'lucide-react';
+import {ArrowRight, Check, ExternalLink, Instagram} from 'lucide-react';
 import {
   BOOKING_CONFIG,
   BRAND_GALLERY_ITEMS,
@@ -12,6 +12,8 @@ import {
 } from '../content/sumsopContent';
 import {BotanicalImage} from './BotanicalImage';
 import {BrandGallery} from './BrandGallery';
+import {SimmerBeforeAfter} from './SimmerBeforeAfter';
+import {TypingText} from './TypingText';
 
 interface ClassFinderMainProps {
   selectedId: ClassExperienceOption['id'] | null;
@@ -68,7 +70,11 @@ export function ClassFinderMain({
             id="experience-question-heading"
             className="text-[17px] sm:text-[18px] leading-[1.5] font-semibold text-[#46543F] mb-4 text-left"
           >
-            {SITE_BRAND.question}
+            <TypingText
+              text={SITE_BRAND.question}
+              charIntervalMs={120}
+              pauseAfterCompleteMs={2000}
+            />
           </h2>
 
           <div
@@ -126,16 +132,20 @@ export function ClassFinderMain({
               aria-live="polite"
               className="mt-8 p-6 sm:p-8 rounded-lg border border-[#AFBCA5] bg-[#F5F1E7]"
             >
-              <BotanicalImage
-                src={selectedOption.imageSrc}
-                alt={selectedOption.imageAlt}
-                wrapperClassName="mb-6"
-                className={
-                  selectedOption.imageDisplay === 'small-square'
-                    ? 'w-[154px] h-[154px] max-w-full rounded-md object-contain border border-[#D8CBB8]'
-                    : 'w-auto max-w-full max-h-[380px] h-auto rounded-md object-contain'
-                }
-              />
+              {selectedOption.id === 'simmer' ? (
+                <SimmerBeforeAfter />
+              ) : (
+                <BotanicalImage
+                  src={selectedOption.imageSrc}
+                  alt={selectedOption.imageAlt}
+                  wrapperClassName="mb-6"
+                  className={
+                    selectedOption.imageDisplay === 'small-square'
+                      ? 'w-[154px] h-[154px] max-w-full rounded-md object-contain border border-[#D8CBB8]'
+                      : 'w-auto max-w-full max-h-[380px] h-auto rounded-md object-contain'
+                  }
+                />
+              )}
 
               <div className="space-y-6">
                 {selectedOption.courses.map((course, courseIndex) => (
@@ -219,18 +229,19 @@ export function ClassFinderMain({
 
         <nav
           aria-label="공방, 강사, 문의 및 인스타그램 안내"
-          className="mt-6 flex flex-col gap-y-1.5"
+          className="mt-7 flex flex-col gap-2.5"
         >
-          <div className="flex flex-wrap items-center gap-x-5 sm:gap-x-7 gap-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href="#studio"
               onClick={(event) => {
                 event.preventDefault();
                 onNavigate('studio');
               }}
-              className="inline-flex items-center min-h-[44px] py-1 text-[15px] font-medium text-[#46543F] underline underline-offset-4 decoration-[#AFBCA5] hover:decoration-[#46543F] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] rounded-sm"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
             >
-              {NAVIGATION_LABELS.toStudio}
+              <span>{NAVIGATION_LABELS.toStudio}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
             </a>
             <a
               href="#instructor"
@@ -238,34 +249,37 @@ export function ClassFinderMain({
                 event.preventDefault();
                 onNavigate('instructor');
               }}
-              className="inline-flex items-center min-h-[44px] py-1 text-[15px] font-medium text-[#46543F] underline underline-offset-4 decoration-[#AFBCA5] hover:decoration-[#46543F] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] rounded-sm"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
             >
-              {NAVIGATION_LABELS.toInstructor}
+              <span>{NAVIGATION_LABELS.toInstructor}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
             </a>
             <a
               href={NAVIGATION_LABELS.corporateClassUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[44px] py-1 text-[15px] font-medium text-[#46543F] underline underline-offset-4 decoration-[#AFBCA5] hover:decoration-[#46543F] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] rounded-sm"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
             >
-              {NAVIGATION_LABELS.toCorporateClass}
+              <span>{NAVIGATION_LABELS.toCorporateClass}</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
             </a>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 sm:gap-x-7 gap-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={NAVIGATION_LABELS.kakaoChannelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[44px] py-1 text-[15px] font-medium text-[#46543F] underline underline-offset-4 decoration-[#AFBCA5] hover:decoration-[#46543F] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] rounded-sm"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
             >
-              {NAVIGATION_LABELS.toKakaoChannel}
+              <span>{NAVIGATION_LABELS.toKakaoChannel}</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
             </a>
             <a
               href={NAVIGATION_LABELS.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] py-1 text-[15px] font-medium text-[#46543F] underline underline-offset-4 decoration-[#AFBCA5] hover:decoration-[#46543F] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] rounded-sm"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
             >
               <Instagram className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{NAVIGATION_LABELS.toInstagram}</span>

@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {BackgroundMusic} from './components/BackgroundMusic';
 import {ClassFinderMain} from './components/ClassFinderMain';
 import {IntroPage} from './components/IntroPage';
 import {
@@ -155,7 +156,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F5F1E7] text-[#46543F] flex flex-col">
-      <main className="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-14 lg:py-16">
+      <BackgroundMusic />
+      <main className="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-4 pb-10 sm:pt-6 sm:pb-14 lg:pt-8 lg:pb-16">
         {route === 'home' ? (
           <ClassFinderMain
             selectedId={selectedId}
