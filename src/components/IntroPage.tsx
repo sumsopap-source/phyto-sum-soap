@@ -6,6 +6,7 @@ import {
   STUDIO_CONTENT,
 } from '../content/sumsopContent';
 import {BotanicalImage} from './BotanicalImage';
+import {ScrollReveal} from './ScrollReveal';
 
 interface IntroPageProps {
   type: 'studio' | 'instructor';
@@ -37,17 +38,23 @@ export function IntroPage({type, onBackToHome, headingRef}: IntroPageProps) {
 
       {/* 강사 소개 화면에만 실제 강사 사진을 보여줍니다 */}
       {isInstructor && (
-        <BotanicalImage
-          src={INSTRUCTOR_CONTENT.imageSrc}
-          alt={INSTRUCTOR_CONTENT.imageAlt}
-          wrapperClassName="mt-8 mb-8"
-          className="w-full max-w-[360px] h-auto rounded-xl object-contain"
-        />
+        <ScrollReveal delayMs={0}>
+          <BotanicalImage
+            src={INSTRUCTOR_CONTENT.imageSrc}
+            alt={INSTRUCTOR_CONTENT.imageAlt}
+            wrapperClassName="mt-8 mb-8"
+            className="w-full max-w-[360px] h-auto rounded-xl object-contain"
+          />
+        </ScrollReveal>
       )}
 
       <div className="mt-10 space-y-10">
-        {content.sections.map((section) => (
-          <section key={section.heading}>
+        {content.sections.map((section, sectionIndex) => (
+          <ScrollReveal
+            key={section.heading}
+            as="section"
+            delayMs={sectionIndex * 100}
+          >
             <h2 className="font-serif text-[19px] sm:text-[21px] leading-[1.45] font-bold text-[#46543F] mb-3.5 text-left">
               {section.heading}
             </h2>
@@ -61,7 +68,7 @@ export function IntroPage({type, onBackToHome, headingRef}: IntroPageProps) {
                 </p>
               ))}
             </div>
-          </section>
+          </ScrollReveal>
         ))}
       </div>
 

@@ -12,6 +12,7 @@ import {
 } from '../content/sumsopContent';
 import {BotanicalImage} from './BotanicalImage';
 import {BrandGallery} from './BrandGallery';
+import {ScrollReveal} from './ScrollReveal';
 import {SimmerBeforeAfter} from './SimmerBeforeAfter';
 import {TypingText} from './TypingText';
 
@@ -212,79 +213,85 @@ export function ClassFinderMain({
       >
         <BrandGallery items={BRAND_GALLERY_ITEMS} />
 
-        <div className="max-w-2xl text-left">
-          <h2
-            id="home-brand-message-heading"
-            className="font-serif text-[22px] sm:text-[25px] leading-[1.4] font-bold text-[#46543F] text-balance"
-          >
-            {HOME_BRAND_MESSAGE.title}
-          </h2>
+        <ScrollReveal delayMs={100}>
+          <div className="max-w-2xl text-left">
+            <h2
+              id="home-brand-message-heading"
+              className="font-serif text-[22px] sm:text-[25px] leading-[1.4] font-bold text-[#46543F] text-balance"
+            >
+              {HOME_BRAND_MESSAGE.title}
+            </h2>
 
-          <div className="mt-3.5 space-y-2 text-[15px] sm:text-base leading-[1.8] text-[#46543F]">
-            {HOME_BRAND_MESSAGE.paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+            <div className="mt-3.5 space-y-2 text-[15px] sm:text-base leading-[1.8] text-[#46543F]">
+              {HOME_BRAND_MESSAGE.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         <nav
           aria-label="공방, 강사, 문의 및 인스타그램 안내"
           className="mt-7 flex flex-col gap-2.5"
         >
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href="#studio"
-              onClick={(event) => {
-                event.preventDefault();
-                onNavigate('studio');
-              }}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-            >
-              <span>{NAVIGATION_LABELS.toStudio}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-            </a>
-            <a
-              href="#instructor"
-              onClick={(event) => {
-                event.preventDefault();
-                onNavigate('instructor');
-              }}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-            >
-              <span>{NAVIGATION_LABELS.toInstructor}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-            </a>
-            <a
-              href={NAVIGATION_LABELS.corporateClassUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-            >
-              <span>{NAVIGATION_LABELS.toCorporateClass}</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-            </a>
-          </div>
+          <ScrollReveal delayMs={150}>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href="#studio"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onNavigate('studio');
+                }}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+              >
+                <span>{NAVIGATION_LABELS.toStudio}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
+              </a>
+              <a
+                href="#instructor"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onNavigate('instructor');
+                }}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+              >
+                <span>{NAVIGATION_LABELS.toInstructor}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
+              </a>
+              <a
+                href={NAVIGATION_LABELS.corporateClassUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+              >
+                <span>{NAVIGATION_LABELS.toCorporateClass}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
+              </a>
+            </div>
+          </ScrollReveal>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href={NAVIGATION_LABELS.kakaoChannelUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-            >
-              <span>{NAVIGATION_LABELS.toKakaoChannel}</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-            </a>
-            <a
-              href={NAVIGATION_LABELS.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-            >
-              <Instagram className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{NAVIGATION_LABELS.toInstagram}</span>
-            </a>
-          </div>
+          <ScrollReveal delayMs={250}>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={NAVIGATION_LABELS.kakaoChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+              >
+                <span>{NAVIGATION_LABELS.toKakaoChannel}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
+              </a>
+              <a
+                href={NAVIGATION_LABELS.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+              >
+                <Instagram className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{NAVIGATION_LABELS.toInstagram}</span>
+              </a>
+            </div>
+          </ScrollReveal>
         </nav>
       </section>
     </div>
