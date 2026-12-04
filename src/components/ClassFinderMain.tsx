@@ -1,13 +1,14 @@
 import type {RefObject} from 'react';
-import {ArrowRight, Check, ExternalLink, Instagram} from 'lucide-react';
+import {ArrowDown, ArrowRight, Check, ExternalLink} from 'lucide-react';
 import {
   BOOKING_CONFIG,
   BRAND_GALLERY_ITEMS,
   CLASS_EXPERIENCE_OPTIONS,
-  DESKTOP_WORKSHOP_IMAGE,
+  CLASS_SECTION_HEADER,
+  EDUCATION_SECTION,
+  HERO_CONTENT,
   HOME_BRAND_MESSAGE,
   NAVIGATION_LABELS,
-  SITE_BRAND,
   type ClassExperienceOption,
 } from '../content/sumsopContent';
 import {BotanicalImage} from './BotanicalImage';
@@ -21,6 +22,7 @@ interface ClassFinderMainProps {
   onSelect: (id: ClassExperienceOption['id']) => void;
   onReset: () => void;
   onNavigate: (target: 'studio' | 'instructor') => void;
+  onScrollToClasses: () => void;
   resultHeadingRef: RefObject<HTMLHeadingElement | null>;
   firstOptionRef: RefObject<HTMLButtonElement | null>;
 }
@@ -30,6 +32,7 @@ export function ClassFinderMain({
   onSelect,
   onReset,
   onNavigate,
+  onScrollToClasses,
   resultHeadingRef,
   firstOptionRef,
 }: ClassFinderMainProps) {
@@ -38,261 +41,370 @@ export function ClassFinderMain({
 
   return (
     <div>
-      <div className="lg:grid lg:grid-cols-12 lg:gap-14 lg:items-start">
-        {/* 왼쪽 열: 브랜드명 · 제목 · 슬로건 · 데스크톱 공방 사진 */}
-        <header className="lg:col-span-5 lg:sticky lg:top-10 text-left">
-          <p className="text-[14px] tracking-[0.04em] text-[#46543F]/85 mb-2.5 font-semibold">
-            {SITE_BRAND.brandName}
-          </p>
-          <h1 className="font-serif text-[28px] sm:text-[34px] lg:text-[36px] leading-[1.35] font-bold text-[#46543F] text-balance">
-            {SITE_BRAND.pageTitle}
-          </h1>
-          <p className="mt-3 text-[15px] sm:text-base leading-[1.6] text-[#46543F]/90">
-            {SITE_BRAND.slogan}
-          </p>
+      {/* 1. 메인 히어로 섹션 (Oat Ivory #F5F1E7) */}
+      <section aria-labelledby="hero-heading" className="bg-[#F5F1E7]">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-6 text-left">
+              <p
+                lang="en"
+                className="font-en text-[14px] sm:text-[15px] font-medium tracking-[0.18em] text-[#46543F]/85"
+              >
+                {HERO_CONTENT.eyebrowEn}
+              </p>
+              <div
+                aria-hidden="true"
+                className="mt-3.5 mb-5 w-10 h-[1.5px] bg-[#B77962]"
+              />
+              <h1
+                id="hero-heading"
+                className="font-serif text-[32px] sm:text-[40px] lg:text-[48px] leading-[1.4] font-semibold tracking-[-0.015em] text-[#46543F] text-balance"
+              >
+                {HERO_CONTENT.slogan}
+              </h1>
+              <p className="font-sans mt-5 text-[16px] sm:text-[17px] leading-[1.7] font-normal text-[#4A4A43] max-w-[34rem]">
+                {HERO_CONTENT.description}
+              </p>
 
-          {/* 휴대폰에서는 숨기고 데스크톱(lg 이상)에서만 보이는 공방 사진 */}
-          <div className="hidden lg:block mt-10">
-            <BotanicalImage
-              src={DESKTOP_WORKSHOP_IMAGE.src}
-              alt={DESKTOP_WORKSHOP_IMAGE.alt}
-              wrapperClassName="overflow-hidden border border-[#D8CBB8]"
-              className="w-full h-auto object-cover"
-            />
+              <div className="mt-8">
+                <button
+                  type="button"
+                  onClick={onScrollToClasses}
+                  className="font-sans inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-[8px] bg-[#46543F] text-[#F5F1E7] text-[15px] sm:text-[16px] font-medium hover:bg-[#3A4634] transition-colors duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+                >
+                  <span>{HERO_CONTENT.ctaLabel}</span>
+                  <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="group aspect-[4/3] w-full overflow-hidden rounded-[8px] border border-[#D8CBB8] bg-[#FAF9F6]">
+                <BotanicalImage
+                  src={HERO_CONTENT.imageSrc}
+                  alt={HERO_CONTENT.imageAlt}
+                  wrapperClassName="w-full h-full"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
+                />
+              </div>
+            </div>
           </div>
-        </header>
+        </div>
+      </section>
 
-        {/* 오른쪽 열: 질문 · 취향 문장 5개 · 선택 결과 */}
-        <section
-          aria-labelledby="experience-question-heading"
-          className="lg:col-span-7 mt-10 lg:mt-0"
-        >
-          <h2
-            id="experience-question-heading"
-            className="text-[17px] sm:text-[18px] leading-[1.5] font-semibold text-[#46543F] mb-4 text-left"
-          >
-            <TypingText
-              text={SITE_BRAND.question}
-              charIntervalMs={120}
-              pauseAfterCompleteMs={2000}
-            />
-          </h2>
+      {/* 2. 클래스 선택 섹션 (Warm White #FAF9F6) */}
+      <section
+        id="classes"
+        aria-labelledby="class-section-heading"
+        className="bg-[#FAF9F6] border-t border-[#D8CBB8]/75 scroll-mt-[76px]"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-16 lg:py-24">
+          <div className="max-w-2xl text-left">
+            <p
+              lang="en"
+              className="font-en text-[17px] sm:text-[19px] font-medium italic tracking-[0.03em] text-[#46543F]/85"
+            >
+              {CLASS_SECTION_HEADER.eyebrowEn}
+            </p>
+            <h2
+              id="class-section-heading"
+              className="font-serif mt-2 text-[26px] sm:text-[30px] lg:text-[34px] leading-[1.4] font-semibold text-[#46543F] text-balance"
+            >
+              {CLASS_SECTION_HEADER.title}
+            </h2>
+            <p className="font-sans mt-3 text-[16px] sm:text-[17px] leading-[1.7] font-normal text-[#4A4A43]">
+              <TypingText
+                text={CLASS_SECTION_HEADER.prompt}
+                charIntervalMs={120}
+                pauseAfterCompleteMs={2000}
+              />
+            </p>
+          </div>
 
           <div
             role="group"
-            aria-labelledby="experience-question-heading"
-            className={`border-t border-[#D8CBB8] divide-y divide-[#D8CBB8] ${
-              selectedOption ? 'border-b' : ''
-            }`}
+            aria-labelledby="class-section-heading"
+            className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
           >
             {CLASS_EXPERIENCE_OPTIONS.map((option, index) => {
               const isSelected = option.id === selectedId;
               return (
-                <button
+                <ScrollReveal
                   key={option.id}
-                  ref={index === 0 ? firstOptionRef : undefined}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => onSelect(option.id)}
-                  className={`w-full text-left py-4 px-3 sm:px-4 transition-colors duration-150 flex items-start gap-3.5 min-h-[56px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#46543F] ${
-                    isSelected
-                      ? 'bg-[#DCE3D6]'
-                      : 'bg-transparent hover:bg-[#DCE3D6]/45'
-                  }`}
+                  delayMs={(index % 3) * 80}
+                  className="h-full"
                 >
-                  <BotanicalImage
-                    src={option.imageSrc}
-                    alt=""
-                    decorative
-                    wrapperClassName="w-12 h-12 shrink-0 rounded-md overflow-hidden border border-[#D8CBB8] bg-[#F5F1E7]"
-                    className="w-full h-full object-cover"
-                  />
-
-                  <span className="flex-1 min-w-0 text-[15px] sm:text-base leading-[1.65] text-[#46543F] text-left pt-0.5">
-                    {option.preferenceText}
-                  </span>
-
-                  <span
-                    aria-hidden="true"
-                    className={`shrink-0 mt-1 w-6 h-6 rounded-full flex items-center justify-center transition-colors duration-150 ${
+                  <button
+                    ref={index === 0 ? firstOptionRef : undefined}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => onSelect(option.id)}
+                    className={`group w-full h-full flex flex-col text-left rounded-[8px] border overflow-hidden transition-[transform,border-color,background-color] duration-300 ease-out hover:-translate-y-[3px] motion-reduce:transform-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] ${
                       isSelected
-                        ? 'bg-[#A6533B] text-[#F5F1E7]'
-                        : 'border border-[#AFBCA5] bg-transparent'
+                        ? 'bg-[#DCE3D6] border-[#46543F]'
+                        : 'bg-[#F5F1E7]/70 border-[#D8CBB8] hover:border-[#46543F]/60 hover:bg-[#F5F1E7]'
                     }`}
                   >
-                    {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-                  </span>
-                </button>
+                    <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#D8CBB8]/70 bg-[#F5F1E7]">
+                      <BotanicalImage
+                        src={option.imageSrc}
+                        alt=""
+                        decorative
+                        wrapperClassName="w-full h-full"
+                        className={`w-full h-full object-cover ${option.cardImagePositionClass} transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none`}
+                      />
+                    </div>
+
+                    <div className="flex-1 flex flex-col p-5 sm:p-6">
+                      <span
+                        lang="en"
+                        className="font-en text-[14px] font-medium tracking-[0.04em] text-[#46543F]/80"
+                      >
+                        {option.englishCategory}
+                      </span>
+                      <h3 className="font-serif mt-1 text-[20px] sm:text-[22px] leading-[1.4] font-semibold text-[#46543F]">
+                        {option.className}
+                      </h3>
+                      <p className="font-sans mt-2.5 flex-1 text-[15px] sm:text-[16px] leading-[1.7] font-normal text-[#4A4A43]">
+                        {option.preferenceText}
+                      </p>
+
+                      <div className="mt-5 pt-3.5 border-t border-[#D8CBB8]/70 flex items-center justify-between font-sans text-[14px] font-medium text-[#46543F]">
+                        <span>
+                          {isSelected ? '선택된 클래스' : '자세히 보기'}
+                        </span>
+                        {isSelected ? (
+                          <span
+                            aria-hidden="true"
+                            className="w-5 h-5 rounded-full bg-[#B77962] text-[#FAF9F6] inline-flex items-center justify-center"
+                          >
+                            <Check className="w-3 h-3 stroke-[2.5]" />
+                          </span>
+                        ) : (
+                          <ArrowRight
+                            className="w-4 h-4 text-[#46543F]/75 transition-transform duration-200 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                </ScrollReveal>
               );
             })}
           </div>
 
-          {/* 선택 결과 영역 (초기에는 비어 있으며 선택 시에만 1개 영역으로 표시) */}
+          {/* 선택한 클래스 상세 안내 영역 (초기에는 비어 있으며 선택 시에만 표시) */}
           {selectedOption && (
             <div
               aria-live="polite"
-              className="mt-8 p-6 sm:p-8 rounded-lg border border-[#AFBCA5] bg-[#F5F1E7]"
+              className="mt-10 sm:mt-12 rounded-[10px] border border-[#AFBCA5] bg-[#F5F1E7] p-6 sm:p-8 lg:p-10"
             >
-              {selectedOption.id === 'simmer' ? (
-                <SimmerBeforeAfter />
-              ) : (
-                <BotanicalImage
-                  src={selectedOption.imageSrc}
-                  alt={selectedOption.imageAlt}
-                  wrapperClassName="mb-6"
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                <div
                   className={
-                    selectedOption.imageDisplay === 'small-square'
-                      ? 'w-[154px] h-[154px] max-w-full rounded-md object-contain border border-[#D8CBB8]'
-                      : 'w-auto max-w-full max-h-[380px] h-auto rounded-md object-contain'
+                    selectedOption.id === 'simmer'
+                      ? 'lg:col-span-6'
+                      : 'lg:col-span-5'
                   }
-                />
-              )}
-
-              <div className="space-y-6">
-                {selectedOption.courses.map((course, courseIndex) => (
-                  <article
-                    key={course.title}
-                    className={
-                      courseIndex > 0
-                        ? 'pt-5 border-t border-[#D8CBB8]/80'
-                        : undefined
-                    }
-                  >
-                    <h3
-                      ref={courseIndex === 0 ? resultHeadingRef : undefined}
-                      tabIndex={courseIndex === 0 ? -1 : undefined}
-                      className="font-serif text-[20px] sm:text-[22px] leading-[1.45] font-bold text-[#46543F] text-left scroll-mt-6 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#46543F] rounded-sm"
-                    >
-                      {course.title}
-                    </h3>
-                    <p className="mt-2.5 text-[15px] sm:text-base leading-[1.75] text-[#46543F] text-left">
-                      {course.description}
-                    </p>
-                  </article>
-                ))}
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-[#D8CBB8]">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                  <a
-                    href={BOOKING_CONFIG.naverUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center min-h-[46px] px-6 py-2.5 rounded-md bg-[#A6533B] text-[#F5F1E7] text-[15px] font-medium hover:bg-[#914630] active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-                  >
-                    <span>{BOOKING_CONFIG.buttonLabel}</span>
-                    <ExternalLink
-                      className="w-4 h-4 ml-2 shrink-0"
-                      aria-hidden="true"
+                >
+                  {selectedOption.id === 'simmer' ? (
+                    <SimmerBeforeAfter />
+                  ) : (
+                    <BotanicalImage
+                      src={selectedOption.imageSrc}
+                      alt={selectedOption.imageAlt}
+                      className={
+                        selectedOption.imageDisplay === 'small-square'
+                          ? 'w-[180px] h-[180px] max-w-full rounded-[8px] object-cover border border-[#D8CBB8]'
+                          : 'w-full max-h-[440px] rounded-[8px] object-cover border border-[#D8CBB8]/80'
+                      }
                     />
-                  </a>
-                  <p className="text-[14px] leading-[1.55] text-[#46543F]/85 text-left">
-                    {BOOKING_CONFIG.guideText}
-                  </p>
+                  )}
                 </div>
 
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    onClick={onReset}
-                    className="inline-flex items-center min-h-[44px] py-2 text-[15px] font-medium text-[#46543F] underline underline-offset-4 decoration-[#AFBCA5] hover:decoration-[#46543F] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] rounded-sm"
-                  >
-                    {BOOKING_CONFIG.resetButtonLabel}
-                  </button>
+                <div
+                  className={
+                    selectedOption.id === 'simmer'
+                      ? 'lg:col-span-6 text-left'
+                      : 'lg:col-span-7 text-left'
+                  }
+                >
+                  <p className="font-sans text-[14px] font-medium text-[#46543F]/85 mb-2.5">
+                    <span lang="en" className="font-en text-[15px]">
+                      {selectedOption.englishCategory}
+                    </span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{selectedOption.className}</span>
+                  </p>
+
+                  <div className="space-y-6">
+                    {selectedOption.courses.map((course, courseIndex) => (
+                      <article
+                        key={course.title}
+                        className={
+                          courseIndex > 0
+                            ? 'pt-5 border-t border-[#D8CBB8]/80'
+                            : undefined
+                        }
+                      >
+                        <h3
+                          ref={courseIndex === 0 ? resultHeadingRef : undefined}
+                          tabIndex={courseIndex === 0 ? -1 : undefined}
+                          className="font-serif text-[22px] sm:text-[26px] leading-[1.4] font-semibold text-[#46543F] text-left scroll-mt-24 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#46543F] rounded-sm"
+                        >
+                          {course.title}
+                        </h3>
+                        <p className="font-sans mt-3 text-[16px] sm:text-[17px] leading-[1.7] font-normal text-[#4A4A43] text-left">
+                          {course.description}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+
+                  <div className="mt-8 pt-6 border-t border-[#D8CBB8]">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                      <a
+                        href={BOOKING_CONFIG.naverUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-sans inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-[8px] bg-[#46543F] text-[#F5F1E7] text-[15px] sm:text-[16px] font-medium hover:bg-[#3A4634] transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+                      >
+                        <span>{BOOKING_CONFIG.buttonLabel}</span>
+                        <ExternalLink
+                          className="w-4 h-4 ml-2 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </a>
+                      <p className="font-sans text-[14px] sm:text-[15px] leading-[1.7] text-[#4A4A43]/90 text-left">
+                        {BOOKING_CONFIG.guideText}
+                      </p>
+                    </div>
+
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        onClick={onReset}
+                        className="font-sans inline-flex items-center min-h-[44px] py-2 text-[15px] font-medium text-[#46543F] underline underline-offset-4 decoration-[#AFBCA5] hover:decoration-[#46543F] cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] rounded-sm"
+                      >
+                        {BOOKING_CONFIG.resetButtonLabel}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           )}
-        </section>
-      </div>
+        </div>
+      </section>
 
-      {/* 하단 영역: 실제 공방 사진 갤러리 3장 + 브랜드 메시지 + 소개 및 문의 링크 */}
+      {/* 3. 공방 소개 영역 (Oat Ivory #F5F1E7, 매거진 에디토리얼 레이아웃) */}
       <section
         aria-labelledby="home-brand-message-heading"
-        className="mt-10 lg:mt-14 pt-10 lg:pt-12 border-t border-[#D8CBB8] bg-[#F5F1E7] text-[#46543F]"
+        className="bg-[#F5F1E7] border-t border-[#D8CBB8]/75"
       >
-        <BrandGallery items={BRAND_GALLERY_ITEMS} />
-
-        <ScrollReveal delayMs={100}>
-          <div className="max-w-2xl text-left">
-            <h2
-              id="home-brand-message-heading"
-              className="font-serif text-[22px] sm:text-[25px] leading-[1.4] font-bold text-[#46543F] text-balance"
-            >
-              {HOME_BRAND_MESSAGE.title}
-            </h2>
-
-            <div className="mt-3.5 space-y-2 text-[15px] sm:text-base leading-[1.8] text-[#46543F]">
-              {HOME_BRAND_MESSAGE.paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-7">
+              <BrandGallery items={BRAND_GALLERY_ITEMS} />
             </div>
+
+            <ScrollReveal className="lg:col-span-5 text-left" delayMs={100}>
+              <div
+                aria-hidden="true"
+                className="mb-4 w-10 h-[1.5px] bg-[#B77962]"
+              />
+              <h2
+                id="home-brand-message-heading"
+                className="font-serif text-[24px] sm:text-[28px] lg:text-[32px] leading-[1.4] font-semibold text-[#46543F] text-balance"
+              >
+                {HOME_BRAND_MESSAGE.title}
+              </h2>
+
+              <div className="font-sans mt-5 space-y-3 text-[16px] sm:text-[17px] leading-[1.7] font-normal text-[#4A4A43]">
+                {HOME_BRAND_MESSAGE.paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href="#studio"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onNavigate('studio');
+                  }}
+                  className="font-sans inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-[8px] border border-[#AFBCA5] bg-[#FAF9F6] text-[15px] sm:text-[16px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/50 transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+                >
+                  <span>{NAVIGATION_LABELS.toStudio}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
+
+                <a
+                  href="#instructor"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onNavigate('instructor');
+                  }}
+                  className="font-sans inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-[8px] border border-[#AFBCA5] bg-[#FAF9F6] text-[15px] sm:text-[16px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/50 transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+                >
+                  <span>{NAVIGATION_LABELS.toInstructor}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            </ScrollReveal>
           </div>
-        </ScrollReveal>
+        </div>
+      </section>
 
-        <nav
-          aria-label="공방, 강사, 문의 및 인스타그램 안내"
-          className="mt-7 flex flex-col gap-2.5"
-        >
-          <ScrollReveal delayMs={150}>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href="#studio"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onNavigate('studio');
-                }}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-              >
-                <span>{NAVIGATION_LABELS.toStudio}</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-              </a>
-              <a
-                href="#instructor"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onNavigate('instructor');
-                }}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-              >
-                <span>{NAVIGATION_LABELS.toInstructor}</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-              </a>
-              <a
-                href={NAVIGATION_LABELS.corporateClassUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-              >
-                <span>{NAVIGATION_LABELS.toCorporateClass}</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-              </a>
+      {/* 4. 기관 출강 소개 섹션 (Pale Sage #DCE3D6/60) */}
+      <section
+        id="education"
+        aria-labelledby="education-heading"
+        className="bg-[#DCE3D6]/60 border-t border-[#D8CBB8]/80 scroll-mt-[76px]"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-14 py-12 sm:py-16 lg:py-24">
+          <ScrollReveal>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div className="lg:col-span-8 text-left">
+                <p
+                  lang="en"
+                  className="font-en text-[14px] sm:text-[15px] font-medium tracking-[0.18em] text-[#46543F]/85"
+                >
+                  {EDUCATION_SECTION.eyebrowEn}
+                </p>
+                <div
+                  aria-hidden="true"
+                  className="mt-3 mb-4 w-10 h-[1.5px] bg-[#B77962]"
+                />
+                <h2
+                  id="education-heading"
+                  className="font-serif text-[24px] sm:text-[28px] lg:text-[32px] leading-[1.4] font-semibold text-[#46543F] text-balance"
+                >
+                  {EDUCATION_SECTION.title}
+                </h2>
+                <p className="font-sans mt-4 text-[16px] sm:text-[17px] leading-[1.7] font-normal text-[#4A4A43] max-w-2xl">
+                  {EDUCATION_SECTION.description}
+                </p>
+              </div>
+
+              <div className="lg:col-span-4 lg:flex lg:justify-end">
+                <a
+                  href={EDUCATION_SECTION.ctaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-sans inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-[8px] bg-[#46543F] text-[#F5F1E7] text-[15px] sm:text-[16px] font-medium hover:bg-[#3A4634] transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+                >
+                  <span>{EDUCATION_SECTION.ctaLabel}</span>
+                  <ExternalLink
+                    className="w-4 h-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
             </div>
           </ScrollReveal>
-
-          <ScrollReveal delayMs={250}>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href={NAVIGATION_LABELS.kakaoChannelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-              >
-                <span>{NAVIGATION_LABELS.toKakaoChannel}</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" aria-hidden="true" />
-              </a>
-              <a
-                href={NAVIGATION_LABELS.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-lg border border-[#AFBCA5] bg-[#DCE3D6]/55 text-[14px] sm:text-[15px] font-medium text-[#46543F] hover:bg-[#DCE3D6] hover:border-[#46543F]/60 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-              >
-                <Instagram className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{NAVIGATION_LABELS.toInstagram}</span>
-              </a>
-            </div>
-          </ScrollReveal>
-        </nav>
+        </div>
       </section>
     </div>
   );

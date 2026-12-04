@@ -75,7 +75,7 @@ export function SimmerBeforeAfter() {
 
   return (
     <div className="mb-6">
-      <p className="mb-3 text-[14px] sm:text-[15px] leading-[1.6] text-[#46543F]/90 text-left">
+      <p className="mb-3 text-[14px] sm:text-[15px] leading-[1.7] text-[#4A4A43] text-left">
         {SIMMER_BEFORE_AFTER.instructions}
       </p>
 
@@ -171,13 +171,13 @@ export function SimmerBeforeAfter() {
         </button>
 
         {split >= 15 && (
-          <span className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-[#221b15]/85 px-2.5 py-1.5 text-[13px] sm:text-[14px] font-bold leading-tight text-white">
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-[#221b15]/85 px-2.5 py-1.5 text-[13px] sm:text-[14px] font-semibold leading-tight text-white">
             {SIMMER_BEFORE_AFTER.beforeBadgeLabel}
           </span>
         )}
 
         {split <= 85 && (
-          <span className="pointer-events-none absolute bottom-3 right-3 rounded-md bg-[#46543F] px-2.5 py-1.5 text-[13px] sm:text-[14px] font-bold leading-tight text-[#F5F1E7]">
+          <span className="pointer-events-none absolute bottom-3 right-3 rounded-md bg-[#46543F] px-2.5 py-1.5 text-[13px] sm:text-[14px] font-semibold leading-tight text-[#F5F1E7]">
             {SIMMER_BEFORE_AFTER.afterBadgeLabel}
           </span>
         )}
@@ -185,7 +185,7 @@ export function SimmerBeforeAfter() {
 
       {/* 슬라이더 및 프리셋 버튼 조작 영역 */}
       <div className="mt-4" aria-label="비교 조작">
-        <div className="flex items-center justify-between gap-3 text-[14px] sm:text-[15px] font-bold text-[#46543F]">
+        <div className="flex items-center justify-between gap-3 text-[14px] sm:text-[15px] font-semibold text-[#46543F]">
           <label htmlFor={rangeId}>{SIMMER_BEFORE_AFTER.sliderLabel}</label>
           <span aria-hidden="true" className="tabular-nums text-[#46543F]">
             {split}%
@@ -213,7 +213,7 @@ export function SimmerBeforeAfter() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => updateSplit(preset.split)}
-                className={`min-h-[44px] rounded-lg border px-1.5 py-2 text-[12.5px] sm:text-[14px] font-bold leading-snug text-[#46543F] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] ${
+                className={`min-h-[44px] rounded-lg border px-1.5 py-2 text-[12.5px] sm:text-[14px] font-medium leading-snug text-[#46543F] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] ${
                   isActive
                     ? 'border-[#46543F] bg-[#DCE3D6]'
                     : 'border-[#D8CBB8] bg-[#FFFCF5] hover:bg-[#DCE3D6]/55'

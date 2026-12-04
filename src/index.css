@@ -1,22 +1,63 @@
 @import "tailwindcss";
 
+/* 마루부리 (한글 메인 타이틀 및 섹션 제목) - 굵기별 웹폰트 매핑 및 대체 폰트 대비 swap */
+@font-face {
+  font-family: "MaruBuri";
+  src:
+    url("https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2")
+      format("woff2"),
+    url("https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff")
+      format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MaruBuri";
+  src:
+    url("https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2")
+      format("woff2"),
+    url("https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff")
+      format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MaruBuri";
+  src:
+    url("https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2")
+      format("woff2"),
+    url("https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff")
+      format("woff");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --color-oat-ivory: #F5F1E7;
+  --color-warm-white: #FAF9F6;
   --color-deep-herb: #46543F;
+  --color-body-ink: #4A4A43;
   --color-natural-linen: #D8CBB8;
   --color-pale-sage: #DCE3D6;
   --color-botanical-sage: #AFBCA5;
-  --color-terracotta: #A6533B;
+  --color-terracotta: #B77962;
 
-  --font-serif: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
-  --font-sans: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-serif: "MaruBuri", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-en: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
 }
 
 @layer base {
   html {
     background-color: #F5F1E7;
-    color: #46543F;
-    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: #4A4A43;
+    font-family: var(--font-sans);
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
   }
@@ -30,11 +71,26 @@
   body {
     margin: 0;
     background-color: #F5F1E7;
-    color: #46543F;
+    color: #4A4A43;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.7;
     overflow-x: hidden;
     word-break: keep-all;
     overflow-wrap: break-word;
   }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-sans);
+  }
+}
+
+.font-en,
+[lang="en"] {
+  font-family: var(--font-en);
 }
 
 @keyframes cursor-blink {

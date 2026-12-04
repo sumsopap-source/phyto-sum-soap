@@ -5,24 +5,26 @@ import {
   useState,
   type ChangeEvent,
 } from 'react';
-import {Volume2, VolumeX} from 'lucide-react';
+import {Pause, Play, Volume2, VolumeX} from 'lucide-react';
 import {BACKGROUND_MUSIC} from '../content/sumsopContent';
 
-export function BackgroundMusic() {
+interface BackgroundMusicProps {
+  onOpenPopover?: () => void;
+}
+
+export function BackgroundMusic({onOpenPopover}: BackgroundMusicProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const controlGroupRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const isAttemptingRef = useRef(false);
 
+  const [isOpen, setIsOpen] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [volumePercent, setVolumePercent] = useState<number>(
     BACKGROUND_MUSIC.defaultVolumePercent,
   );
   const lastNonZeroVolumeRef = useRef<number>(
     BACKGROUND_MUSIC.defaultVolumePercent,
   );
-
-  // 앱을 연 직후에는 음악을 켜 둔 상태로 시작합니다 (사용자가 끄면 false)
-  const [wantsMusic, setWantsMusic] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false);
 
   const applyVolumeToAudio = useCallback((percent: number) => {
     const audio = audioRef.current;
@@ -32,22 +34,53 @@ export function BackgroundMusic() {
     audio.volume = clamped / 100;
   }, []);
 
+  // 초기 마운트 시 기본 볼륨만 맞추고 자동 재생은 하지 않습니다
+  useEffect(() => {
+    applyVolumeToAudio(BACKGROUND_MUSIC.defaultVolumePercent);
+  }, [applyVolumeToAudio]);
+
+  // 팝오버 바깥 클릭 또는 Escape 키 입력 시 닫기
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (
+        containerRef.current &&
+        target instanceof Node &&
+        !containerRef.current.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
   const attemptPlay = useCallback(
     async (overridePercent?: number) => {
       const audio = audioRef.current;
-      if (!audio || !audio.paused || isAttemptingRef.current) return false;
+      if (!audio || !audio.paused || isAttemptingRef.current) return;
 
       isAttemptingRef.current = true;
-      const targetPercent = overridePercent ?? volumePercent;
-      applyVolumeToAudio(targetPercent);
+      applyVolumeToAudio(overridePercent ?? volumePercent);
 
       try {
         await audio.play();
         setIsPlaying(true);
-        return true;
       } catch {
         setIsPlaying(false);
-        return false;
       } finally {
         isAttemptingRef.current = false;
       }
@@ -55,55 +88,22 @@ export function BackgroundMusic() {
     [applyVolumeToAudio, volumePercent],
   );
 
-  // 첫 진입 시 기본 음량 적용 및 자동 재생 시도
-  useEffect(() => {
-    applyVolumeToAudio(volumePercent);
-    void attemptPlay(volumePercent);
-    // 마운트 시 최초 1회만 자동 재생을 시도합니다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // 브라우저 정책으로 자동 재생이 보류된 경우, 첫 터치/클릭/키 입력 시 조용히 시작
-  useEffect(() => {
-    if (!wantsMusic || isPlaying || volumePercent === 0) return;
-
-    const handleFirstGesture = (event: Event) => {
-      const target = event.target;
-      if (
-        controlGroupRef.current &&
-        target instanceof Node &&
-        controlGroupRef.current.contains(target)
-      ) {
-        return;
+  const handleTogglePanel = () => {
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        onOpenPopover?.();
       }
-      void attemptPlay();
-    };
-
-    window.addEventListener('click', handleFirstGesture, {capture: true});
-    window.addEventListener('touchend', handleFirstGesture, {
-      capture: true,
-      passive: true,
+      return next;
     });
-    window.addEventListener('keydown', handleFirstGesture, {capture: true});
+  };
 
-    return () => {
-      window.removeEventListener('click', handleFirstGesture, {capture: true});
-      window.removeEventListener('touchend', handleFirstGesture, {
-        capture: true,
-      });
-      window.removeEventListener('keydown', handleFirstGesture, {
-        capture: true,
-      });
-    };
-  }, [wantsMusic, isPlaying, volumePercent, attemptPlay]);
-
-  const handleToggle = () => {
+  const handleTogglePlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isPlaying && volumePercent > 0) {
       audio.pause();
-      setWantsMusic(false);
       setIsPlaying(false);
       return;
     }
@@ -113,7 +113,6 @@ export function BackgroundMusic() {
     if (volumePercent === 0) {
       setVolumePercent(nextVolume);
     }
-    setWantsMusic(true);
     void attemptPlay(nextVolume);
   };
 
@@ -127,83 +126,101 @@ export function BackgroundMusic() {
       lastNonZeroVolumeRef.current = nextVolume;
     }
     applyVolumeToAudio(nextVolume);
-
-    if (nextVolume > 0 && wantsMusic && !isPlaying) {
-      void attemptPlay(nextVolume);
-    }
   };
 
   const isAudible = isPlaying && volumePercent > 0;
 
   return (
-    <div className="sticky top-3 z-20 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-4 sm:pt-5 flex justify-end pointer-events-none">
+    <div ref={containerRef} className="relative shrink-0">
       <audio
         ref={audioRef}
         src={BACKGROUND_MUSIC.src}
         loop
-        preload="auto"
+        preload="metadata"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
       />
 
-      <div
-        ref={controlGroupRef}
-        role="group"
-        aria-label="배경음악 조작"
-        className={`pointer-events-auto inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] px-2.5 sm:px-3 py-1 rounded-lg border shadow-[0_2px_10px_rgba(70,84,63,0.08)] transition-colors duration-150 ${
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+        aria-label={
+          isOpen
+            ? BACKGROUND_MUSIC.ariaLabelCloseControls
+            : BACKGROUND_MUSIC.ariaLabelOpenControls
+        }
+        onClick={handleTogglePanel}
+        className={`inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] ${
           isAudible
-            ? 'border-[#AFBCA5] bg-[#DCE3D6]/95 text-[#46543F]'
-            : 'border-[#D8CBB8] bg-[#F5F1E7]/95 text-[#46543F]/90'
+            ? 'border-[#46543F]/50 bg-[#DCE3D6] text-[#46543F]'
+            : 'border-[#D8CBB8] bg-[#F5F1E7] text-[#46543F] hover:bg-[#DCE3D6]/60'
         }`}
       >
-        <button
-          type="button"
-          aria-pressed={isAudible}
-          aria-label={
-            isAudible
-              ? BACKGROUND_MUSIC.ariaLabelPause
-              : BACKGROUND_MUSIC.ariaLabelPlay
-          }
-          onClick={handleToggle}
-          className="inline-flex items-center gap-1.5 min-h-[36px] px-1.5 py-1 rounded-md text-[13px] sm:text-[14px] font-medium whitespace-nowrap cursor-pointer hover:bg-[#46543F]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
+        {isAudible ? (
+          <Volume2 className="w-[18px] h-[18px]" aria-hidden="true" />
+        ) : (
+          <VolumeX className="w-[18px] h-[18px]" aria-hidden="true" />
+        )}
+      </button>
+
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-label={BACKGROUND_MUSIC.panelTitle}
+          className="absolute right-0 top-[calc(100%+10px)] z-40 w-[236px] rounded-[10px] border border-[#D8CBB8] bg-[#FAF9F6] p-4 shadow-[0_10px_28px_rgba(70,84,63,0.12)] font-sans text-[#4A4A43]"
         >
-          {isAudible ? (
-            <Volume2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" />
-          )}
-          <span>
-            {isAudible
-              ? BACKGROUND_MUSIC.labelWhenPlaying
-              : BACKGROUND_MUSIC.labelWhenPaused}
-          </span>
-        </button>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <span className="text-[14px] font-medium text-[#46543F]">
+              {BACKGROUND_MUSIC.panelTitle}
+            </span>
+            <span className="text-[12px] text-[#4A4A43]/80">
+              {isAudible ? '재생 중' : '정지됨'}
+            </span>
+          </div>
 
-        <span
-          aria-hidden="true"
-          className="h-4 w-px bg-[#46543F]/20 shrink-0"
-        />
-
-        <div className="inline-flex items-center gap-1.5 pr-0.5">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={volumePercent}
-            aria-label={BACKGROUND_MUSIC.volumeAriaLabel}
-            aria-valuetext={`${volumePercent}%`}
-            onChange={handleVolumeChange}
-            className="w-20 sm:w-24 min-h-[32px] cursor-pointer accent-[#46543F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F]"
-          />
-          <span
-            aria-hidden="true"
-            className="w-8 text-right text-[12px] font-medium tabular-nums text-[#46543F]/85 select-none"
+          <button
+            type="button"
+            onClick={handleTogglePlay}
+            className={`w-full min-h-[42px] px-3 py-2 rounded-[8px] border text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46543F] ${
+              isAudible
+                ? 'border-[#AFBCA5] bg-[#DCE3D6] text-[#46543F] hover:bg-[#DCE3D6]/80'
+                : 'border-[#46543F] bg-[#46543F] text-[#F5F1E7] hover:bg-[#3A4634]'
+            }`}
           >
-            {volumePercent}%
-          </span>
+            {isAudible ? (
+              <Pause className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {isAudible
+                ? BACKGROUND_MUSIC.labelWhenPlaying
+                : BACKGROUND_MUSIC.labelWhenPaused}
+            </span>
+          </button>
+
+          <div className="mt-3.5 pt-3 border-t border-[#D8CBB8]/70">
+            <div className="flex items-center justify-between text-[13px] text-[#4A4A43] mb-1.5">
+              <span>음량</span>
+              <span className="tabular-nums font-medium text-[#46543F]">
+                {volumePercent}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={volumePercent}
+              aria-label={BACKGROUND_MUSIC.volumeAriaLabel}
+              aria-valuetext={`${volumePercent}%`}
+              onChange={handleVolumeChange}
+              className="w-full min-h-[32px] cursor-pointer accent-[#46543F]"
+            />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

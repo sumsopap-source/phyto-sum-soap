@@ -43,13 +43,19 @@ export interface ClassCourseDetail {
 
 export interface ClassExperienceOption {
   id: 'oil' | 'tea' | 'simmer' | 'balm' | 'paw';
+  /** 카드에 표시할 한글 클래스명 */
+  className: string;
+  /** 카드에 표시할 영문 카테고리 */
+  englishCategory: string;
   /** 목록에 보이는 취향 문장 */
   preferenceText: string;
-  /** 목록 작은 사진과 결과 사진이 함께 쓰는 파일 경로 (public 폴더 기준) */
+  /** 목록 카드 사진과 결과 사진이 함께 쓰는 파일 경로 (public 폴더 기준) */
   imageSrc: string;
   /** 결과 사진의 대체 텍스트 (스크린 리더용 설명) */
   imageAlt: string;
-  /** 사진 표시 방식: 'small-square' (tea.webp 154x154) | 'natural' (원본 비율) */
+  /** 4:3 카드 안에서 피사체가 잘 보이도록 맞추는 object-position 클래스 */
+  cardImagePositionClass: string;
+  /** 결과 영역 사진 표시 방식: 'small-square' (tea.webp 154x154) | 'natural' (원본 비율) */
   imageDisplay: 'small-square' | 'natural';
   /** 선택 후 결과 영역에 보여줄 수업 목록 */
   courses: ClassCourseDetail[];
@@ -60,7 +66,7 @@ export interface BrandGalleryItem {
   src: string;
   alt: string;
   /** Tailwind object-position 클래스 (반려견 얼굴 및 허브 피사체가 잘리지 않도록 조정) */
-  positionClass: 'object-center' | 'object-[30%_center]' | 'object-[center_40%]';
+  positionClass: string;
 }
 
 export interface IntroSectionBlock {
@@ -70,20 +76,49 @@ export interface IntroSectionBlock {
 
 export const SITE_BRAND = {
   brandName: '파이토숨솝',
+  brandNameEn: 'PHYTO SUMSOAP',
+  brandSubtitleEn: 'BOTANICAL STUDIO',
   pageTitle: '나에게 맞는 숨솝 클래스',
   slogan: '식물을 배우고, 일상을 발견하다.',
   question: '어떤 경험이 가장 끌리세요?',
+  locationText: '안양 평촌 보태니컬 공방',
   footerText: '파이토 숨솝',
+} as const;
+
+export const HERO_CONTENT = {
+  eyebrowEn: 'BOTANICAL CLASS STUDIO',
+  slogan: '식물을 배우고, 일상을 발견하다.',
+  description:
+    '식물과 허브의 가치를 배움과 경험으로 연결하는 안양 평촌의 보태니컬 공방.',
+  ctaLabel: '나에게 맞는 클래스 찾기',
+  imageSrc: '/workshop.webp',
+  imageAlt: '나무 작업대 위의 허브 병과 유리 서버',
+} as const;
+
+export const CLASS_SECTION_HEADER = {
+  eyebrowEn: 'Find Your Botanical Class',
+  title: '나에게 맞는 숨솝 클래스',
+  prompt: '어떤 경험이 가장 끌리세요?',
+} as const;
+
+export const EDUCATION_SECTION = {
+  eyebrowEn: 'BOTANICAL EDUCATION',
+  title: '식물로 연결하는 배움의 경험',
+  description:
+    '학교, 도서관, 기업 및 공공기관을 위한 식물과 허브 기반의 보태니컬 체험 교육 프로그램.',
+  ctaLabel: '기관 출강 문의',
+  ctaUrl: 'https://blog.naver.com/sum_soap/224441935742',
 } as const;
 
 export const BACKGROUND_MUSIC = {
   src: '/assets/aistudio/Vintage_European_Holiday_Workshop_872665c8.mp3',
-  /** 배경음악 기본 음량 (0 ~ 100 사이, 처음 열릴 때 은은한 크기) */
+  /** 배경음악 기본 음량 (0 ~ 100 사이, 처음 재생할 때 은은한 크기) */
   defaultVolumePercent: 20,
-  labelWhenPlaying: '음악 끄기',
-  labelWhenPaused: '음악 켜기',
-  ariaLabelPlay: '배경음악 켜기',
-  ariaLabelPause: '배경음악 끄기',
+  panelTitle: '공방 배경음악',
+  labelWhenPlaying: '음악 정지',
+  labelWhenPaused: '음악 재생',
+  ariaLabelOpenControls: '배경음악 설정 열기',
+  ariaLabelCloseControls: '배경음악 설정 닫기',
   volumeAriaLabel: '배경음악 음량 조절',
 } as const;
 
@@ -95,11 +130,13 @@ export const BOOKING_CONFIG = {
 } as const;
 
 export const NAVIGATION_LABELS = {
+  toClasses: '클래스',
   toStudio: '공방 소개',
   toInstructor: '강사 소개',
   toCorporateClass: '기관 출강 문의',
   corporateClassUrl: 'https://blog.naver.com/sum_soap/224441935742',
-  toKakaoChannel: '카카오톡 채널 문의',
+  toNaverPlace: '네이버 플레이스',
+  toKakaoChannel: '카카오톡 채널',
   kakaoChannelUrl: 'https://pf.kakao.com/_amecb/chat',
   toInstagram: '인스타그램',
   instagramUrl: 'https://www.instagram.com/sum_soap?gwpx=YWR4ejVsazN4d3Vp',
@@ -112,7 +149,7 @@ export const DESKTOP_WORKSHOP_IMAGE = {
 } as const;
 
 /**
- * 하단 공방 사진 갤러리 3장 (캐모마일 → 유칼립투스·레몬그라스 → 반려견 순서)
+ * 공방 소개 영역 사진 3장 (대표 1장: 캐모마일 → 보조 2장: 유칼립투스·레몬그라스, 반려견)
  */
 export const BRAND_GALLERY_ITEMS: BrandGalleryItem[] = [
   {
@@ -131,12 +168,12 @@ export const BRAND_GALLERY_ITEMS: BrandGalleryItem[] = [
     id: 'dog',
     src: '/gallery-dog.webp',
     alt: '공방 작업대 뒤에 앉아 있는 흰색 반려견',
-    positionClass: 'object-[center_40%]',
+    positionClass: 'object-[center_32%]',
   },
 ];
 
 /**
- * 하단 브랜드 메시지
+ * 공방 소개 섹션 브랜드 메시지
  */
 export const HOME_BRAND_MESSAGE = {
   title: '식물을 만나는 작은 시간',
@@ -171,15 +208,18 @@ export const SIMMER_BEFORE_AFTER: SimmerBeforeAfterConfig = {
 };
 
 /**
- * 다섯 가지 취향 선택지 및 결과 안내
- * (목록의 작은 사진과 선택 후 결과 사진이 같은 imageSrc를 참조합니다)
+ * 다섯 가지 클래스 선택 카드 및 결과 안내
+ * (카드 사진과 선택 후 결과 사진이 같은 imageSrc를 참조합니다)
  */
 export const CLASS_EXPERIENCE_OPTIONS: ClassExperienceOption[] = [
   {
     id: 'oil',
+    className: '허브 인퓨전랩',
+    englishCategory: 'Herb Infusion Lab',
     preferenceText: '허브가 오일에 천천히 우러나는 과정이 궁금해요.',
     imageSrc: '/oil.webp',
     imageAlt: '거름망을 지나 유리병에 모인 허브오일',
+    cardImagePositionClass: 'object-[center_62%]',
     imageDisplay: 'natural',
     courses: [
       {
@@ -195,9 +235,12 @@ export const CLASS_EXPERIENCE_OPTIONS: ClassExperienceOption[] = [
   },
   {
     id: 'tea',
+    className: '한잔의 식물학',
+    englishCategory: 'Botanical Tea Blending',
     preferenceText: '여러 허브를 맛보고, 내 입맛에 맞는 차를 찾고 싶어요.',
     imageSrc: '/tea.webp',
     imageAlt: '나무 작업대에 펼친 허브티 블렌딩 재료',
+    cardImagePositionClass: 'object-center',
     imageDisplay: 'small-square',
     courses: [
       {
@@ -209,9 +252,12 @@ export const CLASS_EXPERIENCE_OPTIONS: ClassExperienceOption[] = [
   },
   {
     id: 'simmer',
+    className: '보태니컬 시머팟',
+    englishCategory: 'Seasonal Simmer Pot',
     preferenceText: '허브와 향신료로 계절의 향을 채우고 싶어요.',
     imageSrc: '/simmer-red-ribbon.webp',
     imageAlt: '크리스마스 리본으로 장식한 시머팟 유리병',
+    cardImagePositionClass: 'object-center',
     imageDisplay: 'natural',
     courses: [
       {
@@ -223,9 +269,12 @@ export const CLASS_EXPERIENCE_OPTIONS: ClassExperienceOption[] = [
   },
   {
     id: 'balm',
+    className: '허브 보습밤',
+    englishCategory: 'Herbal Moisture Balm',
     preferenceText: '매일 손이 갈 보습밤을 내 손으로 만들고 싶어요.',
     imageSrc: '/balm.webp',
     imageAlt: '나무 작업대 위 세 가지 색의 보습밤',
+    cardImagePositionClass: 'object-center',
     imageDisplay: 'natural',
     courses: [
       {
@@ -237,9 +286,12 @@ export const CLASS_EXPERIENCE_OPTIONS: ClassExperienceOption[] = [
   },
   {
     id: 'paw',
+    className: '반려견 보습발밤',
+    englishCategory: 'Pet Care Paw Balm',
     preferenceText: '산책하고 돌아온 강아지의 발을 돌봐주고 싶어요.',
     imageSrc: '/paw.webp',
     imageAlt: '반려견과 작업대 위에 놓인 발바닥 보습밤',
+    cardImagePositionClass: 'object-[center_45%]',
     imageDisplay: 'natural',
     courses: [
       {

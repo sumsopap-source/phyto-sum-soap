@@ -16,7 +16,7 @@ function getReducedMotion(): boolean {
 }
 
 /**
- * 화면에 들어올 때 아래에서 위로 0.7초 동안 부드럽게 나타나는 스크롤 등장 래퍼
+ * 화면에 들어올 때 아래에서 위로 500ms 동안 부드럽게 나타나는 스크롤 등장 래퍼
  * - 한 번 나타난 요소는 다시 숨기지 않습니다
  * - '움직임 줄이기' 설정 시 지연이나 이동 없이 바로 보입니다
  */
@@ -93,8 +93,8 @@ export function ScrollReveal({
           ? {transitionDelay: `${delayMs}ms`}
           : undefined
       }
-      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
-        shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      className={`transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
+        shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       } ${className}`.trim()}
     >
       {children}

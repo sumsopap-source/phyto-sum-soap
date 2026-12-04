@@ -13,11 +13,10 @@ function getReducedMotion(): boolean {
 }
 
 /**
- * 하단 공방 사진 갤러리 3장:
- * - 모바일과 데스크톱 모두 정사각형 비율의 3열 가로 배치
- * - 화면에 들어오면 왼쪽 카드부터 0.1초 간격으로 0.7초 동안 떠오르며 표시
- * - 한 번 나타난 카드는 다시 숨기지 않으며, '움직임 줄이기' 설정 시 바로 표시
- * - 누락된 사진이 있으면 깨진 아이콘이나 빈 칸을 숨기고 남은 사진만 자연스럽게 배치
+ * 공방 소개 영역 에디토리얼 매거진 레이아웃 (큰 대표 사진 1장 + 보조 사진 2장):
+ * - 화면에 들어오면 500ms 동안 부드럽게 페이드인되며 한 번 나타난 사진은 유지
+ * - 누락된 사진이 있으면 빈 칸 없이 남은 사진만 자연스럽게 배치
+ * - 실제 공방 사진과 반려견 사진을 임의로 보정하지 않고 원본 그대로 사용
  */
 export function BrandGallery({items}: BrandGalleryProps) {
   const [loadedMap, setLoadedMap] = useState<Record<string, boolean>>({});
@@ -28,7 +27,7 @@ export function BrandGallery({items}: BrandGalleryProps) {
       getReducedMotion() || typeof IntersectionObserver === 'undefined',
   );
 
-  const gridRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const visibleItems = items.filter((item) => !failedMap[item.id]);
   const loadedCount = visibleItems.filter((item) => loadedMap[item.id]).length;
@@ -60,7 +59,7 @@ export function BrandGallery({items}: BrandGalleryProps) {
       return;
     }
 
-    const target = gridRef.current;
+    const target = containerRef.current;
     if (!target) return;
 
     const observer = new IntersectionObserver(
@@ -87,59 +86,86 @@ export function BrandGallery({items}: BrandGalleryProps) {
     return null;
   }
 
-  const gridColsClass =
-    loadedCount === 1
-      ? 'grid-cols-1 max-w-[240px]'
-      : loadedCount === 2
-        ? 'grid-cols-2'
-        : 'grid-cols-3';
-
+  const [leadItem, ...secondaryItems] = visibleItems;
   const shown = isVisible || reducedMotion;
 
   return (
     <div
-      ref={gridRef}
-      className={
-        isReady
-          ? `grid ${gridColsClass} gap-1.5 sm:gap-2 mb-6`
-          : 'sr-only pointer-events-none'
-      }
+      ref={containerRef}
+      className={isReady ? 'space-y-3 sm:space-y-4' : 'sr-only pointer-events-none'}
     >
-      {visibleItems.map((item, index) => {
-        const isLoaded = Boolean(loadedMap[item.id]);
-        return (
-          <div
-            key={item.id}
-            style={
-              isLoaded && !reducedMotion && shown && index > 0
-                ? {transitionDelay: `${index * 100}ms`}
-                : undefined
+      {/* 대표 이미지 1장 */}
+      {leadItem && (
+        <div
+          className={
+            loadedMap[leadItem.id]
+              ? `group aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-[#D8CBB8] bg-[#FAF9F6] transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
+                  shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+                }`
+              : 'sr-only pointer-events-none'
+          }
+        >
+          <img
+            src={leadItem.src}
+            alt={leadItem.alt}
+            referrerPolicy="no-referrer"
+            onLoad={() =>
+              setLoadedMap((prev) => ({...prev, [leadItem.id]: true}))
             }
-            className={
-              isLoaded
-                ? `aspect-square w-full overflow-hidden bg-[#F5F1E7] transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
-                    shown
-                      ? 'opacity-100 translate-y-0'
-                      : 'opacity-0 translate-y-6'
-                  }`
-                : 'sr-only pointer-events-none'
+            onError={() =>
+              setFailedMap((prev) => ({...prev, [leadItem.id]: true}))
             }
-          >
-            <img
-              src={item.src}
-              alt={item.alt}
-              referrerPolicy="no-referrer"
-              onLoad={() =>
-                setLoadedMap((prev) => ({...prev, [item.id]: true}))
-              }
-              onError={() =>
-                setFailedMap((prev) => ({...prev, [item.id]: true}))
-              }
-              className={`w-full h-full object-cover ${item.positionClass}`}
-            />
-          </div>
-        );
-      })}
+            className={`w-full h-full object-cover ${leadItem.positionClass} transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transform-none`}
+          />
+        </div>
+      )}
+
+      {/* 보조 이미지 2장 */}
+      {secondaryItems.length > 0 && (
+        <div
+          className={`grid gap-3 sm:gap-4 ${
+            secondaryItems.filter((item) => loadedMap[item.id]).length === 1
+              ? 'grid-cols-1'
+              : 'grid-cols-2'
+          }`}
+        >
+          {secondaryItems.map((item, idx) => {
+            const isLoaded = Boolean(loadedMap[item.id]);
+            return (
+              <div
+                key={item.id}
+                style={
+                  isLoaded && !reducedMotion && shown
+                    ? {transitionDelay: `${(idx + 1) * 90}ms`}
+                    : undefined
+                }
+                className={
+                  isLoaded
+                    ? `group aspect-[4/3] w-full overflow-hidden rounded-[8px] border border-[#D8CBB8] bg-[#FAF9F6] transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
+                        shown
+                          ? 'opacity-100 translate-y-0'
+                          : 'opacity-0 translate-y-4'
+                      }`
+                    : 'sr-only pointer-events-none'
+                }
+              >
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  referrerPolicy="no-referrer"
+                  onLoad={() =>
+                    setLoadedMap((prev) => ({...prev, [item.id]: true}))
+                  }
+                  onError={() =>
+                    setFailedMap((prev) => ({...prev, [item.id]: true}))
+                  }
+                  className={`w-full h-full object-cover ${item.positionClass} transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none`}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

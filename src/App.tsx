@@ -1,11 +1,9 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {BackgroundMusic} from './components/BackgroundMusic';
 import {ClassFinderMain} from './components/ClassFinderMain';
+import {Footer} from './components/Footer';
+import {Header, type HeaderNavTarget} from './components/Header';
 import {IntroPage} from './components/IntroPage';
-import {
-  SITE_BRAND,
-  type ClassExperienceOption,
-} from './content/sumsopContent';
+import {type ClassExperienceOption} from './content/sumsopContent';
 
 type RouteScreen = 'home' | 'studio' | 'instructor';
 
@@ -38,9 +36,9 @@ export default function App() {
   const firstOptionRef = useRef<HTMLButtonElement | null>(null);
   const introHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
-  // 선택 직후 결과 제목으로 스크롤 및 키보드 초점 이동 요청 플래그
+  // 선택·화면 전환 이후 스크롤 및 초점 이동 대상
   const pendingFocusTargetRef = useRef<
-    'result' | 'first-option' | 'intro' | 'home-top' | null
+    'result' | 'first-option' | 'intro' | 'home-top' | 'classes' | 'education' | null
   >(null);
 
   // 현재 접속 주소를 기준으로 canonical 및 og:url 메타 태그 동기화
@@ -69,7 +67,9 @@ export default function App() {
       const nextRoute = parseHashRoute(window.location.hash);
       setRoute(nextRoute);
       if (nextRoute === 'home') {
-        pendingFocusTargetRef.current = selectedId ? 'result' : 'home-top';
+        if (!pendingFocusTargetRef.current) {
+          pendingFocusTargetRef.current = selectedId ? 'result' : 'home-top';
+        }
       } else {
         pendingFocusTargetRef.current = 'intro';
       }
@@ -100,11 +100,19 @@ export default function App() {
           block: 'nearest',
         });
         firstOptionRef.current.focus({preventScroll: true});
+      } else if (target === 'classes') {
+        document
+          .getElementById('classes')
+          ?.scrollIntoView({behavior, block: 'start'});
+      } else if (target === 'education') {
+        document
+          .getElementById('education')
+          ?.scrollIntoView({behavior, block: 'start'});
       } else if (target === 'intro') {
         window.scrollTo({top: 0, behavior: 'auto'});
         introHeadingRef.current?.focus({preventScroll: true});
       } else if (target === 'home-top') {
-        window.scrollTo({top: 0, behavior: 'auto'});
+        window.scrollTo({top: 0, behavior});
       }
     });
 
@@ -115,7 +123,6 @@ export default function App() {
     pendingFocusTargetRef.current = 'result';
     setSelectedId((prev) => {
       if (prev === id) {
-        // 같은 줄을 다시 눌러도 중복되지 않으며 결과 제목으로 초점을 맞춥니다
         window.requestAnimationFrame(() => {
           if (resultHeadingRef.current) {
             resultHeadingRef.current.scrollIntoView({
@@ -136,51 +143,93 @@ export default function App() {
     setSelectedId(null);
   }, []);
 
-  const handleNavigate = useCallback((target: RouteScreen) => {
-    const nextHash = `#${target}`;
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
-    } else {
-      setRoute(target);
-      if (target === 'home') {
-        pendingFocusTargetRef.current = selectedId ? 'result' : 'home-top';
-      } else {
-        pendingFocusTargetRef.current = 'intro';
+  const handleNavigateRoute = useCallback(
+    (target: RouteScreen, homeScrollTarget?: 'home-top' | 'classes' | 'education') => {
+      if (target === route) {
+        pendingFocusTargetRef.current = null;
+        const behavior = getScrollBehavior();
+        if (target === 'home') {
+          if (homeScrollTarget === 'classes') {
+            document
+              .getElementById('classes')
+              ?.scrollIntoView({behavior, block: 'start'});
+          } else if (homeScrollTarget === 'education') {
+            document
+              .getElementById('education')
+              ?.scrollIntoView({behavior, block: 'start'});
+          } else {
+            window.scrollTo({top: 0, behavior});
+          }
+        } else {
+          window.scrollTo({top: 0, behavior: 'auto'});
+          introHeadingRef.current?.focus({preventScroll: true});
+        }
+        return;
       }
-    }
-  }, [selectedId]);
 
-  const handleBackToHome = useCallback(() => {
-    handleNavigate('home');
-  }, [handleNavigate]);
+      if (target === 'home' && homeScrollTarget) {
+        pendingFocusTargetRef.current = homeScrollTarget;
+      } else {
+        pendingFocusTargetRef.current = target === 'home' ? 'home-top' : 'intro';
+      }
+
+      const nextHash = `#${target}`;
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
+      } else {
+        setRoute(target);
+      }
+    },
+    [route],
+  );
+
+  const handleHeaderNavigate = useCallback(
+    (target: HeaderNavTarget) => {
+      if (target === 'studio' || target === 'instructor') {
+        handleNavigateRoute(target);
+      } else if (target === 'classes') {
+        handleNavigateRoute('home', 'classes');
+      } else if (target === 'education') {
+        handleNavigateRoute('home', 'education');
+      } else {
+        handleNavigateRoute('home', 'home-top');
+      }
+    },
+    [handleNavigateRoute],
+  );
+
+  const handleScrollToClasses = useCallback(() => {
+    document.getElementById('classes')?.scrollIntoView({
+      behavior: getScrollBehavior(),
+      block: 'start',
+    });
+  }, []);
 
   return (
-    <div className="min-h-screen bg-[#F5F1E7] text-[#46543F] flex flex-col">
-      <BackgroundMusic />
-      <main className="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-4 pb-10 sm:pt-6 sm:pb-14 lg:pt-8 lg:pb-16">
+    <div className="min-h-screen bg-[#F5F1E7] text-[#4A4A43] flex flex-col">
+      <Header activeRoute={route} onNavigate={handleHeaderNavigate} />
+
+      <main className="flex-1">
         {route === 'home' ? (
           <ClassFinderMain
             selectedId={selectedId}
             onSelect={handleSelectOption}
             onReset={handleResetSelection}
-            onNavigate={handleNavigate}
+            onNavigate={(target) => handleNavigateRoute(target)}
+            onScrollToClasses={handleScrollToClasses}
             resultHeadingRef={resultHeadingRef}
             firstOptionRef={firstOptionRef}
           />
         ) : (
           <IntroPage
             type={route}
-            onBackToHome={handleBackToHome}
+            onBackToHome={() => handleNavigateRoute('home', 'classes')}
             headingRef={introHeadingRef}
           />
         )}
       </main>
 
-      <footer className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-8 border-t border-[#D8CBB8]">
-        <p className="text-[13px] text-[#46543F]/75 text-left">
-          {SITE_BRAND.footerText}
-        </p>
-      </footer>
+      <Footer />
     </div>
   );
 }
